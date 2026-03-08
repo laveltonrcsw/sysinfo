@@ -1,130 +1,109 @@
 #!/bin/bash
-clear
 
 #  sysinfo.sh
-#  Test File To Pull Back System Data For Testing
-#
+#  System Information Display Script
 #  Created by LaVelton R. Carroway
-#
 
-bold=`tput bold`
-normal=`tput sgr0`
+set -euo pipefail  # Exit on error, undefined variables, and pipe failures
 
-echo "${bold}System Configuration v1.46c"
-echo ""
-echo "${bold}Date:                                             ${normal}"  && date
-echo ""
-echo "${bold}System:                                           ${normal}"  && uname -a
-echo ""
-echo "${bold}Hostname:                                         ${normal}"  && hostname
-echo ""
-echo "${bold}Uptime:                                           ${normal}"  && uptime
-echo ""
-echo "${bold}Disk Space:                                       ${normal}"  && df -h
-echo ""
-echo "${bold}Disk Type:                                        ${normal}"  && mount
-echo ""
-echo "${bold}Active Processes:                                 ${normal}"  && ps -a
-echo ""
-echo "${bold}Pull My Finger:                                   ${normal}"  && finger -l
-echo ""
-echo "${bold}Networking Info:                                  ${normal}"  && ifconfig #| grep "inet"
-echo ""
-echo "${bold}Networking Hardware Ports Info:                   ${normal}"  && networksetup -listallhardwareports
-echo ""
-#echo "${bold}NetBIOS Info:                                     ${normal}"  && nmblookup -V
-#echo ""
-echo "${bold}Apache Info:                                      ${normal}"  && httpd -v
-echo ""
-echo "${bold}MySQL Info:                                       ${normal}"  && mysql --version
-echo ""
-echo "${bold}SQLite Info:                                      ${normal}"  && sqlite3 -version
-echo ""
-echo "${bold}PostgreSQL Info (Postgres.app):                   ${normal}"  && psql -V
-echo ""
-echo "${bold}Perl Info:                                        ${normal}"  && perl -v
-echo ""
-echo "${bold}Python Info:                                      ${normal}"  && python --version
-echo ""
-echo "${bold}Ruby Info:                                        ${normal}"  && ruby --version
-echo ""
-echo "${bold}Java Info:                                        ${normal}"  && java -version
-echo ""
-echo "${bold}PHP Info:                                         ${normal}"  && php -v
-echo ""
-echo "${bold}Mono Framework Info:                              ${normal}"  && mono -V
-echo ""
-echo "${bold}Git Info:                                         ${normal}"  && git --version
-echo ""
-echo "${bold}MacPort Info:                                     ${normal}"  && port version
-echo ""
-echo "${bold}Homebrew Info:                                    ${normal}"  && brew --version
-echo ""
-#echo "${bold}MacRuby Info:                                     ${normal}"  && macruby --version
-#echo ""
-echo "${bold}Apple Xcode Info:                                 ${normal}"  && xcodebuild -version
-echo ""
-echo "${bold}Apple Xcode SDKs Info:                            ${normal}"  && xcodebuild -showsdks
-echo ""
-echo "${bold}Apple Xcode Swift Info:                           ${normal}"  && xcrun swift -version
-echo ""
-echo "${bold}LLVM (Low Level Virtual Machine) Compiler Info:   ${normal}"  && llvm-gcc --version
-echo ""
-#echo "${bold}Clang Compiler Info:                              ${normal}"  && clang --version
-#echo ""
-#echo "${bold}NVIDIA Cuda Compiler Info:                        ${normal}"  && nvcc -V
-#echo ""
-echo "${bold}GNU Project Debugger Info:                        ${normal}"  && ggdb -version
-echo ""
-echo "${bold}Mono C# Compiler Info:                            ${normal}"  && mcs --version
-echo ""
-echo "${bold}F# Interactive CLI Info:                          ${normal}"  && fsharpi --help | grep "F# Interactive"
-echo ""
-echo "${bold}Android Debug Bridge Info:                        ${normal}"  && adb version
-echo ""
-echo "${bold}Node.js Info:                                     ${normal}"  && node -v
-echo ""
-echo "${bold}Npm (Node.js) Info:                               ${normal}"  && npm --version
-echo ""
-#strAZUREVERSION=$(azure | grep "Tool version")
-#echo "${bold}Windows Azure Info:                               ${normal}"  && printf "${strAZUREVERSION:9}\n"
-echo "${bold}Windows Azure Info:                               ${normal}"  && azure -v
-echo ""
-#strDOTNETVERSION=$(dotnet --version | grep "Version  :")
-#echo "${bold}Microsoft .NET Core Shared Framework Host Info:   ${normal}"  && printf "${strDOTNETVERSION:2}\n"
-echo "${bold}Microsoft .NET Core Shared Framework Host Info:   ${normal}"  && dotnet --version
-echo ""
-echo "${bold}GnuPG Info:                                       ${normal}"  && gpg2 --version
-echo ""
-echo "${bold}Scala Info:                                       ${normal}"  && scala -version
-echo ""
-echo "${bold}Rust Info:                                        ${normal}"  && rustc --version
-echo ""
-echo "${bold}Haskell Platform Info:                            ${normal}"  && ghc --version; cabal --version; haddock --version
-echo ""
-echo "${bold}Docker Info:                                      ${normal}"  && docker -v
-echo ""
-echo "${bold}Docker Compose Info:                              ${normal}"  && docker-compose version
-echo ""
-echo "${bold}Docker Machine Info:                              ${normal}"  && docker-machine version
-echo ""
-echo "${bold}================================================= ${normal}"
-echo "${bold}SQLite Info (System):                             ${normal}"  && /usr/bin/sqlite3 -version
-echo ""
-echo "${bold}PostgreSQL Info (OS X Server):                    ${normal}"  && /Applications/Server.app/Contents/ServerRoot/usr/bin/psql -V
-echo ""
-echo "${bold}Perl Info (System):                               ${normal}"  && /usr/bin/perl -v
-echo ""
-echo "${bold}PHP Info (System):                                ${normal}"  && /usr/bin/php -v
-echo ""
-echo "${bold}Python Info (System):                             ${normal}"  && /usr/bin/python --version
-echo ""
-echo "${bold}Ruby Info (System):                               ${normal}"  && /usr/bin/ruby --version
-echo ""
-echo "${bold}Java Info (System):                               ${normal}"  && /Library/Java/JavaVirtualMachines/1.6.0.jdk/Contents/Home/bin/java -version
+# Terminal formatting
+readonly BOLD=$(tput bold)
+readonly NORMAL=$(tput sgr0)
+readonly VERSION="2.00"
+
+# Function to display section with error handling
+print_section() {
+    local label="$1"
+    shift
+    echo "${BOLD}${label}${NORMAL}"
+    if "$@" 2>/dev/null; then
+        echo ""
+    else
+        echo "Not installed or not available"
+        echo ""
+    fi
+}
+
+clear
+
+echo "${BOLD}System Configuration v${VERSION}${NORMAL}"
 echo ""
 
+# System Information
+print_section "Date:" date
+print_section "System:" uname -a
+print_section "Hostname:" hostname
+print_section "Uptime:" uptime
+print_section "Disk Space:" df -h
+print_section "Disk Type:" mount
+print_section "Active Processes:" ps -a
+print_section "User Info:" finger -l
+print_section "Networking Info:" ifconfig
+print_section "Network Hardware Ports:" networksetup -listallhardwareports
+
+# Web Servers & Databases
+print_section "Apache Info:" httpd -v
+print_section "MySQL Info:" mysql --version
+print_section "SQLite Info:" sqlite3 -version
+print_section "PostgreSQL Info (Postgres.app):" psql -V
+
+# Programming Languages
+print_section "Perl Info:" perl -v
+print_section "Python Info:" python --version
+print_section "Ruby Info:" ruby --version
+print_section "Java Info:" java -version
+print_section "PHP Info:" php -v
+
+# Frameworks & Runtimes
+print_section "Mono Framework Info:" mono -V
+print_section "Node.js Info:" node -v
+print_section "Npm Info:" npm --version
+
+# Development Tools
+print_section "Git Info:" git --version
+print_section "MacPorts Info:" port version
+print_section "Homebrew Info:" brew --version
+print_section "Docker Info:" docker -v
+print_section "Docker Compose Info:" docker-compose version
+print_section "Docker Machine Info:" docker-machine version
+
+# Apple Development Tools
+print_section "Xcode Info:" xcodebuild -version
+print_section "Xcode SDKs Info:" xcodebuild -showsdks
+print_section "Swift Info:" xcrun swift -version
+
+# Compilers & Debuggers
+print_section "LLVM Compiler Info:" llvm-gcc --version
+print_section "GDB Info:" ggdb -version
+print_section "Mono C# Compiler Info:" mcs --version
+print_section "F# Interactive Info:" sh -c 'fsharpi --help | grep "F# Interactive"'
+print_section "Scala Info:" scala -version
+print_section "Rust Info:" rustc --version
+
+# Cloud & Other Tools
+print_section "Azure CLI Info:" azure -v
+print_section ".NET Core Info:" dotnet --version
+print_section "GnuPG Info:" gpg2 --version
+print_section "Android Debug Bridge Info:" adb version
+
+# Haskell (multiple commands)
+echo "${BOLD}Haskell Platform Info:${NORMAL}"
+if ghc --version 2>/dev/null && cabal --version 2>/dev/null && haddock --version 2>/dev/null; then
+    echo ""
+else
+    echo "Not fully installed or not available"
+    echo ""
+fi
+
+# System-level tools
+echo "${BOLD}=================================================${NORMAL}"
+echo ""
+print_section "SQLite (System):" /usr/bin/sqlite3 -version
+print_section "PostgreSQL (OS X Server):" /Applications/Server.app/Contents/ServerRoot/usr/bin/psql -V
+print_section "Perl (System):" /usr/bin/perl -v
+print_section "PHP (System):" /usr/bin/php -v
+print_section "Python (System):" /usr/bin/python --version
+print_section "Ruby (System):" /usr/bin/ruby --version
+print_section "Java (System):" /Library/Java/JavaVirtualMachines/1.6.0.jdk/Contents/Home/bin/java -version
 
 exit 0
-
-
