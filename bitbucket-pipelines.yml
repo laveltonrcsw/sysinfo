@@ -1,0 +1,15 @@
+image: atlassian/default-image:4
+
+pipelines:
+  default:
+    - step:
+        name: Lint and run sysinfo script
+        script:
+          - apt-get update
+          - apt-get install -y shellcheck
+          - shellcheck sysinfo.sh
+          - export TERM=xterm
+          - chmod +x sysinfo.sh
+          - ./sysinfo.sh | tee sysinfo-output.txt
+        artifacts:
+          - sysinfo-output.txt
