@@ -7,8 +7,10 @@
 set -euo pipefail  # Exit on error, undefined variables, and pipe failures
 
 # Terminal formatting
-readonly BOLD=$(tput bold)
-readonly NORMAL=$(tput sgr0)
+BOLD=$(tput bold)
+readonly BOLD
+NORMAL=$(tput sgr0)
+readonly NORMAL
 readonly VERSION="2.00"
 
 # Function to display section with error handling
